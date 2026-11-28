@@ -1,0 +1,307 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Galaxy Explorer</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050b1a;--pn:rgba(8,20,44,.88);--cy:#5ef2ff;--tx:#d8f6ff;--am:#ffb454;--rd:#ff5d73}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:500 15px Rajdhani,system-ui,sans-serif;overflow:hidden}
+#g{position:fixed;inset:0;width:100%;height:100%;display:block}
+.ov{position:fixed;inset:0;display:none;pointer-events:none}
+button{font:700 15px Rajdhani,system-ui,sans-serif;color:var(--cy);background:rgba(94,242,255,.08);border:1px solid rgba(94,242,255,.45);padding:7px 14px;cursor:pointer;border-radius:2px}
+button:hover,button:focus-visible{background:rgba(94,242,255,.25);outline:none}button:disabled{opacity:.35;cursor:default}
+#menu{align-items:center;padding-left:8vw;pointer-events:none;background:linear-gradient(90deg,rgba(3,8,20,.88),rgba(3,8,20,0) 58%)}#menu>div{pointer-events:auto}
+#menu h1{font-size:clamp(34px,7vw,76px);letter-spacing:.12em;margin:0 0 4px;font-weight:700;text-shadow:0 0 30px rgba(94,242,255,.5)}
+#menu p{margin:0 0 22px;color:#8fb4c8;font-size:17px}#menu button{display:block;width:270px;margin:7px 0;padding:11px 16px;text-align:left;font-size:18px;border-left:3px solid var(--cy);transition:padding .15s,background .15s}#menu button:hover{padding-left:28px}
+#hud .b{position:fixed;left:16px;bottom:16px;width:240px;padding:12px 14px;background:var(--pn);border-left:3px solid var(--cy);clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%);box-shadow:inset 0 0 24px rgba(94,242,255,.1)}#sp{font-size:26px;font-weight:700;letter-spacing:.04em}
+.bar{height:6px;background:#0a2a44;margin:3px 0 7px}.bar i{display:block;height:100%;background:var(--cy)}
+#ms{position:fixed;left:16px;top:16px;max-width:300px;padding:8px 12px;background:var(--pn);border-left:2px solid var(--am)}
+#rd{position:fixed;right:16px;top:16px;background:var(--pn);border-radius:50%;border:1px solid var(--cy)}#co{position:fixed;right:16px;top:176px;font-size:13px;color:#8fb4c8;text-align:right}
+#pr{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);padding:6px 16px;background:var(--pn);border:1px solid var(--cy);display:none}
+#tm{position:fixed;font-size:13px;color:var(--am);text-align:center;transform:translate(-50%,-50%);display:none;white-space:nowrap}
+#cx{position:fixed;left:50%;top:50%;width:10vw;height:10vh;transform:translate(-50%,-50%);border:1px dashed rgba(94,242,255,.35);border-radius:50%}#cx:after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px;background:var(--cy);border-radius:50%}
+#ret{position:fixed;width:22px;height:22px;margin:-11px;border:2px solid var(--cy);border-radius:50%;pointer-events:none;display:none;box-shadow:0 0 10px var(--cy)}
+#hint{position:fixed;right:16px;bottom:14px;max-width:48vw;text-align:right;font-size:13px;line-height:1.9;color:#8fb4c8;background:var(--pn);padding:4px 10px}
+.key{display:inline-block;min-width:22px;padding:0 6px;margin:0 4px 0 8px;border:1px solid rgba(94,242,255,.5);color:var(--cy);text-align:center;border-radius:3px}
+#ck{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(2,6,16,.95) 100%);display:none}
+#ck:after{content:"";position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(transparent,#07122a 60%);border-top:2px solid rgba(94,242,255,.3)}
+#pn{align-items:center;justify-content:center;background:rgba(2,6,16,.6);pointer-events:auto;z-index:5}#pn.left{justify-content:flex-start;background:none}
+.box{position:relative;width:min(720px,94vw);max-height:88vh;overflow:auto;background:var(--pn);border:1px solid rgba(94,242,255,.4);padding:18px 22px;margin:0 2vw}
+.box h2{margin:0 0 10px;letter-spacing:.08em}.x{position:absolute;right:10px;top:10px}.row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(94,242,255,.12)}
+.row small{color:#8fb4c8}.ok{color:#7dff9a}.g2{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}
+#fade{position:fixed;inset:0;background:#ffd9a0;opacity:0;pointer-events:none;transition:opacity .6s;z-index:4}
+#toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);padding:8px 18px;background:var(--pn);border:1px solid var(--cy);opacity:0;transition:opacity .3s;pointer-events:none;z-index:6}
+#mc{width:100%;background:#030814;border:1px solid rgba(94,242,255,.3);cursor:crosshair}input[type=range]{accent-color:#5ef2ff}
+@media(max-width:700px){#hud .b{width:170px}#rd{width:100px;height:100px}#co{display:none}}
+</style></head><body>
+<canvas id="g"></canvas>
+<div id="ck"></div>
+<div id="menu" class="ov"><div><h1>GALAXY EXPLORER</h1><p>Pilot, land, scan, build.</p>
+<button data-a="new">NEW GAME</button><button data-a="cont" id="bc">CONTINUE</button><button data-a="open:hangar">SHIP HANGAR</button><button data-a="open:db">GALAXY DATABASE</button><button data-a="open:set">SETTINGS</button><button data-a="open:about">ABOUT</button></div></div>
+<div id="hud" class="ov"><div id="cx"></div><div id="ms"></div><canvas id="rd" width="150" height="150"></canvas><div id="co"></div>
+<div class="b"><div id="sp">0 u/s</div><div>FUEL</div><div class="bar"><i id="bf"></i></div><div>HULL</div><div class="bar"><i id="bh" style="background:var(--rd)"></i></div><div>SHIELD</div><div class="bar"><i id="bs" style="background:#7aa8ff"></i></div><small id="lv"></small></div>
+<div id="pr"></div><div id="tm"></div><div id="ret"></div><div id="hint"></div></div>
+<div id="pn" class="ov"><div class="box"><button class="x" data-a="close">Close</button><div id="pc"></div></div></div>
+<div id="fade"></div><div id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),R=Math.random,TAU=Math.PI*2,V=THREE.Vector3;
+const RN=['Iron','Titanium','Copper','Crystal','Energy','Rare minerals','Organic','Artifacts'],RC=['#b0b8c4','#8fd0ff','#e08a4a','#c78bff','#ffe45e','#ff6ad5','#6aff8f','#5ef2ff'],PRC=[4,9,6,12,8,20,5,40];
+const SN=['SOL-ARA','VEGA-RHO','KEPLER-9'],SC=[[0,0,0],[9000,300,3000],[-6000,-400,8000]];
+const TN=['Glider','Colossus','Hopper','Stalker','Bloom'];
+// name,sys,ang,dist,y,radius,col1,col2,atmosphere,resource,sky,ground,amp,waterLevel,waterColor,flags(g gas,c clouds)
+const PD=[['EARTH-09',0,.3,2100,40,220,'#1d5fb8','#3a9a45','#7ec0ff',0,'#8cc4ff','#4a8a3a',8,-5,'#2a6fcf','c'],
+['PYROS',0,1.7,3300,-60,190,'#2a0d08','#ff5a14','#ff7a3a',1,'#4a1a10','#3a2218',12,-7,'#ff5a14',''],
+['FROST-7',0,3.4,2700,80,210,'#cfe8ff','#7fb0e0','#b8e0ff',2,'#c8dff0','#dfeeff',6,-99,'','c'],
+['VERDANT',0,4.6,3800,-30,240,'#1a6b2e','#7ad04a','#9aff9a',6,'#a8e6a0','#2d7a35',5,-99,'',''],
+['DESERT-X',1,.5,2200,20,200,'#c9924a','#8a5a2a','#ffc27a',7,'#f0c890','#d2a35e',10,-99,'',''],
+['AQUARIA',1,2.3,3000,-50,230,'#0a4f9a','#1fa0c8','#5ad0ff',4,'#2a7ab8','#1a5a7a',3,1.5,'#1a6bd0','c'],
+['TOXIS',1,4,2600,60,170,'#5a6b1a','#a8c82a','#c8ff3a',5,'#8aa828','#6b7a22',5,-4,'#7ac81a','c'],
+['CRYSTALLIS',2,.4,2300,10,200,'#4a2a8a','#c78bff','#e0a8ff',3,'#2a1450','#6a3aa8',9,-99,'',''],
+['SHADOW-1',2,2.2,3100,-40,210,'#0a0a14','#2a2a48','#4a4a88',1,'#05060e','#1a1a2a',7,-99,'',''],
+['TITAN PRIME',2,4.2,3500,50,380,'#d8a060','#a8622a','#ffd090',4,'#e0b07a','#8a7a6a',5,-99,'','gc']];
+// name,color,width,length,speed,handling,cargo,hull,shield,fuel,cost
+const SH=[['Explorer','#6aa0ff',1,1,320,1.1,40,100,50,100,0],['Fighter','#ff6a6a',.8,.9,420,1.7,20,80,60,80,800],['Cargo','#d8b24a',1.5,1.1,260,.8,120,140,40,110,1000],['Scientific','#6cffc4',1,1,300,1.1,40,90,70,110,1200],['Heavy Cruiser','#8a8fa8',1.8,1.4,250,.7,70,300,120,100,2000],['Interstellar','#c78bff',1,1.5,380,1,50,110,60,220,3000]];
+const UN=['Engines','Shields','Weapons (mining yield)','Fuel capacity','Cargo capacity','Scanners','Landing systems','Navigation'];
+const MOD=[['Command center',[3,2,3],'#5ef2ff',[[0,20],[1,10]]],['Solar panels',[9,.3,4],'#2a4aff',[[2,8],[3,4]]],['Engine module',[2,2,5],'#ff8a3a',[[1,10],[4,6]]],['Research lab',[4,3,4],'#7dff9a',[[2,10],[3,6]]],['Storage room',[4,3,3],'#d8b24a',[[0,25]]],['Landing platform',[7,.5,7],'#8a8fa8',[[0,20],[1,6]]],['Crew quarters',[4,2.5,4],'#c78bff',[[0,15],[6,8]]],['Resource refinery',[3,4,3],'#ff5d73',[[1,12],[4,8]]],['Observation deck',[3,2,3],'#a8e8ff',[[3,10],[0,10]]],['Defense system',[2,3,2],'#ff4040',[[1,15],[5,3]]]];
+const MS=[['First contact','Discover a planet',()=>Object.keys(S.pl).length,1,100,150],['Xenobiologist','Scan 5 alien species',()=>Object.keys(S.sp).length,5,200,300],['Titanium run','Collect 100 titanium',()=>S.col[1],100,250,400],['Lost civilization','Scan an alien ruin',()=>S.ruins,1,300,300],['Strange signal','Reach the mysterious signal (red marker)',()=>S.sig,1,350,350],['Rock dancer','Survive 40 s in the asteroid field',()=>Math.floor(S.ast),40,300,300],['Home in orbit','Build 3 station modules',()=>S.mods.length,3,400,500],['Event horizon','Discover the black hole',()=>S.bh,1,500,500],['Beyond Sol-Ara','Visit 3 star systems',()=>Object.keys(S.sys).length,3,800,800]];
+const D=()=>({xp:0,cr:300,inv:Array(8).fill(0),col:Array(8).fill(0),pl:{},sp:{},sys:{0:1},ship:0,own:[1,0,0,0,0,0],up:Array(8).fill(0),mods:[],done:{},dist:0,ruins:0,bh:0,sig:0,ast:0,fuel:100,hull:100,shield:50,photos:0,pos:null,set:{vm:.7,ve:.7,vu:.5,mute:0,q:2}});
+let S=D();try{const s=JSON.parse(localStorage.getItem('gx_save'));if(s&&s.set)S=Object.assign(D(),s)}catch(e){}
+const save=()=>{try{S.pos=spos.toArray();localStorage.setItem('gx_save',JSON.stringify(S))}catch(e){}};
+let armed=0,mx0=0,my0=0,mode='menu',paused=false,cmode=0,smode=0,pnl=null,tgt=null,prev='menu',spos=new V(),vel=new V(),mx=0,my=0,keys={},snap=0,lastHit=0,evT=60,fadeT=0;
+const ren=new THREE.WebGLRenderer({canvas:$('g'),antialias:true}),scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(65,1,1,60000);
+const sun=new THREE.PointLight(0xfff2dd,1.5,0,0);scene.add(sun,new THREE.AmbientLight(0x2a3a66,.6));
+function toast(t){const e=$('toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.opacity=0,3200)}
+function grad(c,sz=128,e=0){const k=document.createElement('canvas');k.width=k.height=sz;const x=k.getContext('2d'),g=x.createRadialGradient(sz/2,sz/2,0,sz/2,sz/2,sz/2);g.addColorStop(0,c);g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;if(e){x.translate(sz/2,sz/2);x.scale(1,.35);x.translate(-sz/2,-sz/2)}x.fillRect(0,0,sz,sz);return new THREE.CanvasTexture(k)}
+function tex(c1,c2,gas,cloud){const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');if(!cloud){x.fillStyle=c1;x.fillRect(0,0,256,128)}
+for(let i=0;i<(gas?60:240);i++){x.fillStyle=cloud?'#fff':c2;x.globalAlpha=.08+R()*.25;const w=10+R()*60,h=gas?3+R()*6:4+R()*24;x.beginPath();x.ellipse(R()*256,gas?R()*128:R()*128,w,h,gas?0:R()*3,0,TAU);x.fill()}return new THREE.CanvasTexture(c)}
+function mkStars(n,rad,par){const g=new THREE.BufferGeometry(),a=new Float32Array(n*3),c=new Float32Array(n*3);for(let i=0;i<n;i++){const v=new V(R()-.5,R()-.5,R()-.5).normalize().multiplyScalar(rad*(1+R()*.2));a.set([v.x,v.y,v.z],i*3);const k=.5+R()*.5,t=R();c.set([k*(.8+t*.2),k*.9,k*(1-t*.3)],i*3)}
+g.setAttribute('position',new THREE.BufferAttribute(a,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));const p=new THREE.Points(g,new THREE.PointsMaterial({size:2,sizeAttenuation:false,vertexColors:true,fog:false}));p.frustumCulled=false;par.add(p);return p}
+const sky=new THREE.Group();scene.add(sky);mkStars(5000,20000,sky);
+for(let i=0;i<7;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:grad(['#7a3aff','#ff3a9a','#3a8aff','#2affc8'][i%4]),transparent:true,opacity:.45,blending:THREE.AdditiveBlending,depthWrite:false,fog:false}));s.scale.setScalar(9000+R()*5000);s.position.set(R()-.5,R()-.5,R()-.5).normalize().multiplyScalar(17000);sky.add(s)}
+for(let i=0;i<5;i++){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:grad('#cfe0ff',128,1),transparent:true,opacity:.7,blending:THREE.AdditiveBlending,depthWrite:false,rotation:R()*3}));s.scale.set(2600,2600,1);s.position.set(R()-.5,R()-.2,R()-.5).normalize().multiplyScalar(19000);sky.add(s)}
+const STARS=SC.map((c,i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(300,24,16),new THREE.MeshBasicMaterial({color:'#ffe9a8'}));m.position.set(...c);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:grad('rgba(255,220,150,1)'),blending:THREE.AdditiveBlending,transparent:true,depthWrite:false}));s.scale.setScalar(2600);m.add(s);scene.add(m);return m});
+const PL=PD.map((d,i)=>{const[n,s,a,dd,y,r,c1,c2,atm,res,sky,gc,amp,wl,wc,fl]=d,pos=new V(SC[s][0]+Math.cos(a)*dd,SC[s][1]+y,SC[s][2]+Math.sin(a)*dd),g=new THREE.Group();g.position.copy(pos);
+const m=new THREE.Mesh(new THREE.SphereGeometry(r,48,32),new THREE.MeshStandardMaterial({map:tex(c1,c2,fl.includes('g')),roughness:.85}));g.add(m);
+g.add(new THREE.Mesh(new THREE.SphereGeometry(r*1.1,32,20),new THREE.MeshBasicMaterial({color:atm,transparent:true,opacity:.16,side:THREE.BackSide,blending:THREE.AdditiveBlending,depthWrite:false})));
+let cl=null;if(fl.includes('c')){cl=new THREE.Mesh(new THREE.SphereGeometry(r*1.015,32,20),new THREE.MeshStandardMaterial({map:tex('','',0,1),transparent:true,opacity:.4,depthWrite:false}));g.add(cl)}
+scene.add(g);return{n,s,r,pos,res,sky,gc,amp,wl,wc,c2,g,m,cl,i}});
+const moons=[0,1].map(i=>{const m=new THREE.Mesh(new THREE.SphereGeometry(40+i*20,16,12),new THREE.MeshStandardMaterial({color:i?'#9aa':'#c9b'}));scene.add(m);return m});
+const BHP=new V(4500,0,-5000),SGP=new V(2500,100,-3500),AFP=new V(-2500,0,3000),STP=PL[0].pos.clone().add(new V(520,140,0));
+const bh=new THREE.Group();bh.position.copy(BHP);bh.add(new THREE.Mesh(new THREE.SphereGeometry(70,24,16),new THREE.MeshBasicMaterial({color:0})));const dk=new THREE.Mesh(new THREE.TorusGeometry(170,28,8,64),new THREE.MeshBasicMaterial({color:'#ff8a3a',transparent:true,opacity:.8,blending:THREE.AdditiveBlending}));dk.rotation.x=1.3;bh.add(dk);scene.add(bh);
+const sg=new THREE.Mesh(new THREE.OctahedronGeometry(30),new THREE.MeshBasicMaterial({color:'#ff5d73',wireframe:true}));sg.position.copy(SGP);scene.add(sg);
+const AST=[],am=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,0),new THREE.MeshStandardMaterial({color:'#7a7468',roughness:1,flatShading:true}),400),dm=new THREE.Object3D();
+for(let i=0;i<400;i++){const p=new V(R()-.5,(R()-.5)*.3,R()-.5).multiplyScalar(1300).add(AFP),s=5+R()*22;AST.push({p,s,a:1});dm.position.copy(p);dm.scale.setScalar(s);dm.rotation.set(R()*3,R()*3,0);dm.updateMatrix();am.setMatrixAt(i,dm.matrix)}scene.add(am);
+const comets=[0,1].map(i=>{const m=new THREE.Mesh(new THREE.SphereGeometry(14,12,8),new THREE.MeshBasicMaterial({color:'#cfefff'})),t=new THREE.Mesh(new THREE.ConeGeometry(14,300,10,1,true),new THREE.MeshBasicMaterial({color:'#8fd0ff',transparent:true,opacity:.35,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}));t.position.z=150;t.rotation.x=Math.PI/2;m.add(t);m.userData.o=new V(R()*4000-1000,R()*600,R()*4000-2000);m.userData.t=i*40;scene.add(m);return m});
+const stn=new THREE.Group();stn.position.copy(STP);scene.add(stn);const ring=new THREE.Mesh(new THREE.TorusGeometry(14,.2,6,40),new THREE.MeshBasicMaterial({color:'#7dff9a'}));stn.add(ring);
+const MD=[[1,0,0],[-1,0,0],[0,0,1],[0,0,-1],[0,1,0],[0,-1,0]];
+function rebuildStn(){stn.children.slice(1).forEach(c=>stn.remove(c));ring.visible=!S.mods.length;S.mods.forEach((m,i)=>{const d=MOD[m.t],o=new THREE.Mesh(new THREE.BoxGeometry(...d[1]),new THREE.MeshStandardMaterial({color:d[2],metalness:.6,roughness:.4,emissive:d[2],emissiveIntensity:.08*m.l}));const k=MD[i%6],rr=7+Math.floor(i/6)*7;o.position.set(k[0]*rr,k[1]*rr,k[2]*rr);o.rotation.y=m.r*Math.PI/2;o.scale.setScalar(1+.12*(m.l-1));stn.add(o);if(i){const c=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,rr,6),new THREE.MeshStandardMaterial({color:'#667'}));c.position.set(k[0]*rr/2,k[1]*rr/2,k[2]*rr/2);c.rotation.set(k[2]?Math.PI/2:0,0,k[0]?Math.PI/2:0);stn.add(c)}})}
+function buildShip(t,up){const sh=SH[t],g=new THREE.Group(),M=new THREE.MeshStandardMaterial({color:sh[1],metalness:.8,roughness:.35}),gl=[],cw=sh[2],ln=sh[3];
+const b=new THREE.Mesh(new THREE.ConeGeometry(1.2*cw,6*ln,8),M);b.rotation.x=-Math.PI/2;g.add(b);
+const cp=new THREE.Mesh(new THREE.SphereGeometry(.8*cw,12,8),new THREE.MeshStandardMaterial({color:'#bfefff',metalness:1,roughness:.1}));cp.position.set(0,.7,-.5*ln);g.add(cp);
+[-1,1].forEach(s=>{const w=new THREE.Mesh(new THREE.BoxGeometry(3.2*cw,.18,2.2*ln),M);w.position.set(s*2.2*cw,0,1*ln);w.rotation.z=s*-.12;g.add(w);
+if(up[1]){const t=new THREE.Mesh(new THREE.SphereGeometry(.25+.06*up[1],8,6),new THREE.MeshBasicMaterial({color:'#7aa8ff'}));t.position.set(s*3.8*cw,0,1.2*ln);g.add(t)}
+for(let k=0;k<=Math.min(up[0],3);k++){const e=new THREE.Mesh(new THREE.CylinderGeometry(.35,.5,1.4,10),new THREE.MeshStandardMaterial({color:'#333',metalness:.9}));e.rotation.x=Math.PI/2;const x=k==0?s*.7*cw:s*(1.2+k*.9)*cw;e.position.set(x,0,3*ln+.3);g.add(e);const f=new THREE.Mesh(new THREE.SphereGeometry(.42,10,8),new THREE.MeshBasicMaterial({color:'#5ef2ff',transparent:true,opacity:.9}));f.position.set(x,0,3*ln+1);g.add(f);gl.push(f)}
+if(up[2]){const c=new THREE.Mesh(new THREE.CylinderGeometry(.08,.08,2.4,6),new THREE.MeshStandardMaterial({color:'#ccc'}));c.rotation.x=Math.PI/2;c.position.set(s*2.6*cw,-.2,-.3);g.add(c)}});
+if(up[4]){const c=new THREE.Mesh(new THREE.BoxGeometry(1.6*cw,.7,2.4),new THREE.MeshStandardMaterial({color:'#444'}));c.position.set(0,1,1.8*ln);g.add(c)}
+if(up[5]){const d=new THREE.Mesh(new THREE.ConeGeometry(.7,.5,10),new THREE.MeshStandardMaterial({color:'#ddd'}));d.position.set(0,1.5,.8*ln);g.add(d)}
+g.userData.gl=gl;return g}
+let ship=buildShip(0,S.up),hv=null;scene.add(ship);
+const HP=new V(0,-8000,0),hl=new THREE.PointLight(0xffffff,1.6,120,1);hl.position.set(HP.x+12,HP.y+14,HP.z+16);scene.add(hl);
+function refit(){const p=ship.position.clone(),q=ship.quaternion.clone();scene.remove(ship);ship=buildShip(S.ship,S.up);ship.position.copy(p);ship.quaternion.copy(q);scene.add(ship);const sh=SH[S.ship];S.hull=Math.min(S.hull,sh[7]);S.shield=Math.min(S.shield,mxS())}
+function setHV(){if(hv)scene.remove(hv);hv=buildShip(S.ship,S.up);hv.position.copy(HP);scene.add(hv)}
+const NP=160,pp=new Float32Array(NP*3).fill(1e7),pa=new Float32Array(NP),pvl=new Float32Array(NP*3);let pi=0;
+const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pp,3));const prt=new THREE.Points(pg,new THREE.PointsMaterial({color:'#7ff',size:3,sizeAttenuation:false,transparent:true,opacity:.8,blending:THREE.AdditiveBlending,depthWrite:false}));prt.frustumCulled=false;scene.add(prt);
+const ND=500,dp=new Float32Array(ND*3);for(let i=0;i<ND*3;i++)dp[i]=(R()-.5)*400;const dg=new THREE.BufferGeometry();dg.setAttribute('position',new THREE.BufferAttribute(dp,3));const dust=new THREE.Points(dg,new THREE.PointsMaterial({color:'#bfe8ff',size:1.6,sizeAttenuation:false,transparent:true,opacity:.65}));dust.frustumCulled=false;scene.add(dust);
+function dustUpd(){const c=[ship.position.x,ship.position.y,ship.position.z];for(let i=0;i<ND;i++)for(let k=0;k<3;k++){const j=i*3+k,d=dp[j]-c[k];if(d>200)dp[j]-=400;else if(d<-200)dp[j]+=400}dg.attributes.position.needsUpdate=true}
+// helpers
+const SHs=()=>SH[S.ship],cap=()=>Math.round(SHs()[6]*(1+.25*S.up[4])),tot=()=>S.inv.reduce((a,b)=>a+b,0),mxS=()=>SHs()[8]*(1+.25*S.up[1]),mxF=()=>SHs()[9]*(1+.25*S.up[3]),lvl=()=>1+Math.floor(Math.sqrt(S.xp/80));
+function add(i,n){n=Math.min(n,cap()-tot());if(n<=0){toast('Cargo full: sell or craft something');return 0}S.inv[i]+=n;S.col[i]+=n;toast('+'+n+' '+RN[i]);beep(660);return n}
+function dmg(x){if(performance.now()-lastHit<150)return;lastHit=performance.now();x*=1-.08*S.up[6];const s=Math.min(S.shield,x);S.shield-=s;S.hull-=x-s;beep(90,.25);if(S.hull<=0){S.hull=SHs()[7]*.6;S.shield=0;S.cr=Math.floor(S.cr*.9);spos.copy(PL[0].pos).add(new V(0,40,PL[0].r*2.6));ship.position.copy(spos);vel.set(0,0,0);toast('Hull breached. Emergency recall to Earth-09 (-10% credits)')}}
+function xp(n){const l=lvl();S.xp+=n;if(lvl()>l)toast('Exploration level '+lvl()+'!')}
+// audio
+let AC,mg,eg,mu,wg,bf;
+function aud(){if(AC)return;AC=new(window.AudioContext||window.webkitAudioContext)();mg=AC.createGain();mg.connect(AC.destination);const o=AC.createOscillator(),f=AC.createBiquadFilter();o.type='sawtooth';o.frequency.value=48;f.frequency.value=260;eg=AC.createGain();eg.gain.value=0;o.connect(f);f.connect(eg);eg.connect(mg);o.start();
+mu=AC.createGain();mu.connect(mg);setInterval(()=>{if(AC.state!=='running')return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.frequency.value=[110,130.8,164.8,196,220,261.6][Math.floor(R()*6)]*(R()<.4?2:1);o.connect(g);g.connect(mu);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.1,t+2);g.gain.linearRampToValueAtTime(0,t+6);o.start();o.stop(t+6.1)},1800);
+const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1;const w=AC.createBufferSource();w.buffer=b;w.loop=true;bf=AC.createBiquadFilter();bf.type='bandpass';bf.frequency.value=500;wg=AC.createGain();wg.gain.value=0;w.connect(bf);bf.connect(wg);wg.connect(mg);w.start()}
+function beep(f,d=.12){if(!AC||S.set.mute)return;const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='triangle';g.gain.value=.15*S.set.ve;o.connect(g);g.connect(mg);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.start();o.stop(AC.currentTime+d)}
+function audUpd(th,uw){if(!AC)return;mg.gain.value=S.set.mute?0:S.set.vm;mu.gain.value=S.set.vu*(mode==='surf'?.5:1)*(1-.85*gI);eg.gain.value=(mode==='space'||mode==='descend')?S.set.ve*(.05+.25*th):0;wg.gain.value=mode==='surf'?S.set.ve*(.2*(1-.7*gI)+.12*gI):0;bf.frequency.value=uw?160:gI>.2?1500+gI*600:300+((cp_||0)*60)}
+// surface
+let ss,H,cp_=0,nodes=[],scn=[],crs=[],pP=new V(),py=0,pvy=0,yaw=0,pitch=0,suit=100,pMesh,lship,landDir=new V(),dT=0,dstart=new V(),sT=0,bite=0,wl=-99,uw=false;
+function randPos(p,minD=0){for(let t=0;t<80;t++){const x=R()*540-270,z=R()*540-270;if((p.wl<-90||H(x,z)>p.wl+.6)&&Math.hypot(x-pP.x,z-pP.z)>=minD)return[x,z]}return[R()*200-100,R()*200-100]}
+function mkC(t,col,p){const g=new THREE.Group(),M=new THREE.MeshStandardMaterial({color:t==3?'#a02030':col,roughness:.7}),sc=[1.2,3.6,.5,1.4][t];
+const b=new THREE.Mesh(new THREE.SphereGeometry(1,12,8),M);b.scale.set(.8,.7,1.3);g.add(b);const h=new THREE.Mesh(new THREE.SphereGeometry(.5,10,8),M);h.position.set(0,.4,-1.2);g.add(h);
+const ey=new THREE.Mesh(new THREE.SphereGeometry(.12,6,6),new THREE.MeshBasicMaterial({color:t==3?'#ff3030':'#fff'}));ey.position.set(.2,.55,-1.6);g.add(ey);
+if(t==0){g.userData.w=[-1,1].map(s=>{const w=new THREE.Mesh(new THREE.BoxGeometry(2.4,.06,1),M);w.position.set(s*1.3,.3,0);g.add(w);return w})}else{g.userData.l=[[-.5,-.7],[.5,-.7],[-.5,.7],[.5,.7]].map(q=>{const l=new THREE.Mesh(new THREE.CylinderGeometry(.12,.1,1,6),M);l.position.set(q[0],-.8,q[1]);g.add(l);return l})}
+g.scale.setScalar(sc);return g}
+function enterSurface(i){const p=PL[i];cp_=i;ss=new THREE.Scene();ss.background=new THREE.Color(p.sky);ss.fog=new THREE.FogExp2(p.sky,.006);wl=p.wl;
+hemi=new THREE.HemisphereLight(new THREE.Color(p.sky),new THREE.Color(p.gc),.9);ss.add(hemi);gh=null;ghT=0;ghCD=35+R()*35;ghDone=0;ghArm=0;gI=0;ghOK=(i==8||R()<.25);const dl=new THREE.DirectionalLight(0xffffff,1.1);dl.position.set(120,200,80);ss.add(dl);
+if(i==7||i==8)mkStars(1500,900,ss);
+H=(x,z)=>p.amp*(Math.sin(x*.021+i)*Math.cos(z*.017+i*2)+.5*Math.sin(x*.053+z*.041));
+const g=new THREE.PlaneGeometry(600,600,100,100),ps=g.attributes.position;for(let k=0;k<ps.count;k++)ps.setZ(k,H(ps.getX(k),-ps.getY(k)));g.rotateX(-Math.PI/2);g.computeVertexNormals();ss.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:p.gc,flatShading:true,roughness:1})));
+if(wl>-90){const w=new THREE.Mesh(new THREE.PlaneGeometry(600,600),new THREE.MeshStandardMaterial({color:p.wc,transparent:true,opacity:i==1?1:.7,emissive:i==1?p.wc:0,emissiveIntensity:.8}));w.rotation.x=-Math.PI/2;w.position.y=wl;ss.add(w)}
+nodes=[];scn=[];crs=[];pP.set(0,0,0);[pP.x,pP.z]=randPos(p);py=H(pP.x,pP.z);yaw=R()*TAU;pitch=0;suit=100;landDir.copy(ship.position).sub(p.pos).normalize();
+lship=buildShip(S.ship,S.up);lship.position.set(pP.x+6,H(pP.x+6,pP.z)+1.2,pP.z);ss.add(lship);
+pMesh=new THREE.Group();const pm=new THREE.MeshStandardMaterial({color:'#e8eef5'});const bd=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,1.2,8),pm);bd.position.y=.8;const hd=new THREE.Mesh(new THREE.SphereGeometry(.35,10,8),new THREE.MeshStandardMaterial({color:'#ffb454'}));hd.position.y=1.7;pMesh.add(bd,hd);ss.add(pMesh);
+for(let k=0;k<14;k++){const[x,z]=randPos(p),r=R()<.75?p.res:Math.floor(R()*7),n=new THREE.Mesh(new THREE.OctahedronGeometry(.9),new THREE.MeshStandardMaterial({color:RC[r],emissive:RC[r],emissiveIntensity:.7}));n.scale.y=1.6;n.position.set(x,H(x,z)+1.2,z);n.userData.r=r;ss.add(n);nodes.push(n)}
+const pc=new THREE.Color(p.c2);for(let k=0;k<40;k++){const[x,z]=randPos(p),o=new THREE.Group(),s=.7+R()*1.4;
+if(i==7){const c=new THREE.Mesh(new THREE.ConeGeometry(.8,4,5),new THREE.MeshStandardMaterial({color:pc,emissive:pc,emissiveIntensity:.8}));c.position.y=2;o.add(c)}else{const t=new THREE.Mesh(new THREE.CylinderGeometry(.15,.25,3,6),new THREE.MeshStandardMaterial({color:'#5a4a3a'}));t.position.y=1.5;const f=new THREE.Mesh(new THREE.SphereGeometry(1.1,8,6),new THREE.MeshStandardMaterial({color:pc.clone().offsetHSL(R()*.1,0,0)}));f.position.y=3.3;o.add(t,f)}
+o.scale.setScalar(s);o.position.set(x,H(x,z),z);ss.add(o);scn.push({o,key:i+':4',name:p.n+' '+TN[4],t:4})}
+{const a=R()*TAU,d=60+R()*50,x=pP.x+Math.cos(a)*d,z=pP.z+Math.sin(a)*d,o=new THREE.Group(),M=new THREE.MeshStandardMaterial({color:'#6a6a78',roughness:.9});for(let k=0;k<6;k++){const c=new THREE.Mesh(new THREE.BoxGeometry(2,8,2),M);c.position.set(Math.cos(k)*9,4,Math.sin(k)*9);o.add(c)}const l=new THREE.Mesh(new THREE.BoxGeometry(22,1.5,3),M);l.position.y=8.5;o.add(l);o.position.set(x,H(x,z),z);ss.add(o);scn.push({o,key:i+':R',name:p.n+' ruins',ruin:1});
+const n=new THREE.Mesh(new THREE.OctahedronGeometry(.9),new THREE.MeshStandardMaterial({color:RC[7],emissive:RC[7],emissiveIntensity:.9}));n.scale.y=1.6;n.position.set(x,H(x,z)+1.5,z);n.userData.r=7;ss.add(n);nodes.push(n)}
+for(let k=0;k<12;k++){const t=k<4?k:[0,0,1,2,2,3,2,0][k-4],[x,z]=randPos(p,15),c=mkC(t,new THREE.Color(p.c2).offsetHSL(R()*.3,.1,.1),p);c.position.set(x,H(x,z),z);c.userData.t=t;c.userData.v=new V();c.userData.tt=0;c.userData.tg=new V(x,0,z);ss.add(c);crs.push(c);scn.push({o:c,key:i+':'+t,name:p.n+' '+TN[t],t})}
+scene.visible=false;mode='surf';smode=0;$('ck').style.display='none'}
+function surfUpd(dt){const k=keys,p=PL[cp_];uw=wl>-90&&cam.position.y<wl;const sp=(k.ShiftLeft?13:6)*(uw?.55:1),f=new V(-Math.sin(yaw),0,-Math.cos(yaw)),r=new V(Math.cos(yaw),0,-Math.sin(yaw)),m=new V();
+if(k.KeyW)m.add(f);if(k.KeyS)m.sub(f);if(k.KeyD)m.add(r);if(k.KeyA)m.sub(r);if(m.lengthSq())pP.addScaledVector(m.normalize(),sp*dt);pP.x=Math.max(-290,Math.min(290,pP.x));pP.z=Math.max(-290,Math.min(290,pP.z));
+pvy-=22*dt;py+=pvy*dt;const g=H(pP.x,pP.z);let on=0;if(py<=g){py=g;pvy=0;on=1}if(k.Space&&on)pvy=uw?6:9;
+pMesh.position.set(pP.x,py,pP.z);pMesh.rotation.y=yaw;pMesh.visible=smode==1;
+if(smode==0){cam.position.set(pP.x,py+1.7,pP.z);cam.rotation.set(pitch,yaw,0,'YXZ')}else{cam.position.set(pP.x+Math.sin(yaw)*7,py+3.5-pitch*4,pP.z+Math.cos(yaw)*7);cam.rotation.set(pitch-.15,yaw,0,'YXZ')}
+ss.fog.density=uw?.05:(cp_==8?.011:.006);ss.fog.color.set(uw?'#0a3a6a':p.sky);ss.background.set(uw?'#0a3a6a':p.sky);
+sT+=dt;bite-=dt;crs.forEach(c=>{const u=c.userData,t=u.t,d=Math.hypot(c.position.x-pP.x,c.position.z-pP.z);u.tt-=dt;
+if(u.tt<=0){u.tt=3+R()*3;u.tg.set(c.position.x+R()*60-30,0,c.position.z+R()*60-30)}
+let tg=u.tg,spd=[6,2.5,4,5][t];if(t==3&&d<45){tg=pP;spd=9;if(d<3&&bite<=0){bite=1.2;suit-=15;beep(120,.2);if(suit<=0){suit=100;pP.set(lship.position.x-3,0,lship.position.z);toast('Suit critical. Returned to your ship.')}}}
+if(t==2&&d<16){tg=new V(c.position.x*2-pP.x,0,c.position.z*2-pP.z);spd=8}
+const dx=tg.x-c.position.x,dz=tg.z-c.position.z,l=Math.hypot(dx,dz)||1;if(l>1.5){c.position.x=Math.max(-290,Math.min(290,c.position.x+dx/l*spd*dt));c.position.z=Math.max(-290,Math.min(290,c.position.z+dz/l*spd*dt));c.rotation.y=Math.atan2(-dx,-dz)}
+const gy=H(c.position.x,c.position.z);c.position.y=t==0?gy+9+Math.sin(sT*2+c.id)*1.5:gy+(t==1?2.2:t==3?.9:.5)+(t==2?Math.abs(Math.sin(sT*6+c.id))*.8:0);
+if(u.w)u.w.forEach((w,i)=>w.rotation.z=(i?1:-1)*Math.sin(sT*9)*.7);if(u.l)u.l.forEach((l,i)=>l.rotation.x=Math.sin(sT*6+i*2)*.5)});
+const ls=lship.position.distanceTo(pMesh.position);let pr='';
+if(ls<14)pr='F: board ship and take off';const nd=nodes.reduce((a,n)=>!n.parent?a:(n.position.distanceTo(new V(pP.x,py+1,pP.z))<(a?a.position.distanceTo(new V(pP.x,py+1,pP.z)):99)?n:a),null);if(nd&&nd.position.distanceTo(new V(pP.x,py+1,pP.z))<6)pr='E: collect '+RN[nd.userData.r];
+$('pr').textContent=pr||'R: scan   P: photo   C: camera   (click to look)';$('pr').style.display='block';$('co').innerHTML='SUIT '+Math.round(suit)+'%<br>'+PL[cp_].n+' surface'+(uw?'<br>UNDERWATER':'');
+suit=Math.min(100,suit+dt);spos.copy(PL[cp_].pos).addScaledVector(landDir,PL[cp_].r+60);ghostUpd(dt);audUpd(0,uw)}
+let gh=null,ghCD=60,ghT=0,ghOK=0,ghDone=0,ghArm=0,gI=0,hbT=0,hemi=null;
+function mkGhost(){const g=new THREE.Group(),m=new THREE.MeshBasicMaterial({color:'#d6e8ff',transparent:true,opacity:0,depthWrite:false,side:THREE.DoubleSide}),k=new THREE.MeshBasicMaterial({color:'#000',transparent:true,opacity:0});
+const b=new THREE.Mesh(new THREE.CylinderGeometry(.3,.95,3.4,12,1,true),m);b.position.y=1.7;const h=new THREE.Mesh(new THREE.SphereGeometry(.4,12,8),m);h.position.y=3.7;
+[-.15,.15].forEach(x=>{const e=new THREE.Mesh(new THREE.SphereGeometry(.09,6,6),k);e.position.set(x,3.75,.34);g.add(e)});const mo=new THREE.Mesh(new THREE.SphereGeometry(.07,6,6),k);mo.scale.y=2.4;mo.position.set(0,3.5,.37);g.add(b,h,mo);g.userData.m=[m,k];return g}
+function spawnGhost(kind){const d=kind=='behind'?5.5:34+R()*10,a=yaw+(kind=='behind'?0:(R()-.5)*1.6),x=Math.max(-285,Math.min(285,pP.x+Math.sin(a)*d)),z=Math.max(-285,Math.min(285,pP.z+Math.cos(a)*d)),g=mkGhost();g.position.set(x,H(x,z),z);g.lookAt(pP.x,g.position.y+3.6,pP.z);ss.add(g);gh={g,k:kind,fade:0,look:0,t:0}}
+function ghostUpd(dt){ghT+=dt;ghCD-=dt;if(hemi)hemi.intensity=.9;
+if(!gh){gI=Math.max(0,gI-dt);if(ghOK&&ghCD<=0&&ghT>20){spawnGhost('far');ghCD=90+R()*60}return}
+const g=gh.g,mt=g.userData.m;gh.t+=dt;const dx=g.position.x-pP.x,dz=g.position.z-pP.z,d=Math.hypot(dx,dz)||1,fw=new V();cam.getWorldDirection(fw);const dot=new V(dx,g.position.y+2-cam.position.y,dz).normalize().dot(fw),seen=dot>.82;
+gI=Math.max(0,1-d/45);if(seen)gh.look+=dt;
+if(gh.k=='far'){if(!seen&&dot<.6&&d>6){const s=Math.min(d-5.5,4.5*dt);g.position.x-=dx/d*s;g.position.z-=dz/d*s;g.position.y=H(g.position.x,g.position.z)}g.lookAt(pP.x,g.position.y+3.6,pP.z)}
+if(d<2.5){gh.look=Math.max(gh.look,.2);gh.fade=1}if(gh.look>(gh.k=='behind'?1.1:(d<12?1.4:7)))gh.fade=1;if(gh.k=='behind'&&gh.t>14)gh.fade=1;
+const tg=gh.fade?0:.55+.12*Math.sin(gh.t*3)-(R()<.06?.25:0),op=mt[0].opacity+(tg-mt[0].opacity)*Math.min(1,dt*(gh.fade?(gh.look>0?4:1.2):1.1));mt[0].opacity=mt[1].opacity=Math.max(0,op);
+if(gh.fade&&op<.02){ss.remove(g);gh=null;return}
+if(gI>.3){hbT-=dt;if(hbT<=0){hbT=1.25-gI*.5;beep(52,.28);setTimeout(()=>beep(48,.22),180)}}
+if(hemi&&gI>.45&&R()<.06)hemi.intensity=.25;ss.fog.density+=.012*gI}
+function interactSurf(){const q=new V(pP.x,py+1,pP.z);let b=null,bd=6;nodes.forEach(n=>{const d=n.parent?n.position.distanceTo(q):99;if(d<bd){bd=d;b=n}});if(b&&add(b.userData.r,3+Math.floor(R()*5))){ss.remove(b);xp(5)}}
+function scan(){const q=new V(pP.x,py+1,pP.z),fw=new V();cam.getWorldDirection(fw);const rg=26*(1+.2*S.up[5]);let b=null,bd=rg;scn.forEach(s=>{const d=s.o.position.distanceTo(q);if(d<bd&&s.o.position.clone().sub(cam.position).normalize().dot(fw)>.6){bd=d;b=s}});
+if(!b)return toast('Nothing to scan in front of you');if(S.sp[b.key])return toast(b.name+' is already catalogued');S.sp[b.key]=b.name;if(b.ruin)S.ruins=1;xp(b.ruin?120:40);[520,780,1040].forEach((f,i)=>setTimeout(()=>beep(f,.12),i*110));toast('Scanned: '+b.name+' (+XP)')}
+function leave(){fade(1,()=>{scene.visible=true;mode='space';ss=null;gI=0;gh=null;ship.position.copy(spos);ship.lookAt(PL[cp_].pos.clone().addScaledVector(landDir,PL[cp_].r*3));ship.rotateY(Math.PI);vel.copy(landDir).multiplyScalar(60);S.fuel=Math.max(S.fuel,20);setFade(0);toast('Takeoff complete')})}
+function fade(a,cb){const f=$('fade');f.style.opacity=a;if(cb)setTimeout(cb,650)}function setFade(a){$('fade').style.opacity=a}
+// space
+const fw=new V(),tmp=new V();
+function nearP(){let b=null,bd=1e9;PL.forEach(p=>{const d=ship.position.distanceTo(p.pos)-p.r;if(d<bd){bd=d;b=p}});return[b,bd]}
+function spaceUpd(dt){const k=keys,sh=SHs(),eng=1+.18*S.up[0],hd=sh[5];
+const dz=v=>armed&&Math.abs(v)>.1?Math.sign(v)*(Math.abs(v)-.1)/.9:0,ox=dz(mx),oy=dz(my);ship.rotateY((((k.KeyA?1:0)-(k.KeyD?1:0))*.9-ox*1.3)*hd*dt);ship.rotateX(-oy*hd*dt);
+fw.set(0,0,-1).applyQuaternion(ship.quaternion);const th=(k.KeyW&&S.fuel>0)?1:k.KeyS?-.5:0,bo=k.Space&&S.fuel>0&&th>=0;
+vel.addScaledVector(fw,(th*70*eng+(bo?180*eng:0))*dt);if(k.ShiftLeft||k.ShiftRight)vel.multiplyScalar(1-2.2*dt);vel.multiplyScalar(1-.12*dt);
+const ms=sh[4]*eng*(bo?2.6:1),sp=vel.length();if(sp>ms)vel.multiplyScalar(1-Math.min(1,3*dt)*(1-ms/sp));
+if(th>0)S.fuel-=.4*dt;if(bo)S.fuel-=5*dt;if(!th&&!bo)S.fuel+=.6*dt;S.fuel=Math.max(0,Math.min(mxF(),S.fuel));
+ship.position.addScaledVector(vel,dt);S.dist+=sp*dt;
+if(performance.now()-lastHit>3000)S.shield=Math.min(mxS(),S.shield+3*dt);
+PL.forEach(p=>{tmp.copy(ship.position).sub(p.pos);const d=tmp.length();if(d<p.r+10){tmp.normalize();const vn=vel.dot(tmp);if(vn<0){vel.addScaledVector(tmp,-1.6*vn);if(-vn>30)dmg(-vn*.12)}ship.position.copy(p.pos).addScaledVector(tmp,p.r+10)}
+if(!S.pl[p.i]&&d<p.r*5+800){S.pl[p.i]=1;xp(100);S.sys[p.s]=1;toast('Planet discovered: '+p.n+' (+100 XP)');beep(880,.3)}});
+STARS.forEach((s,i)=>{const d=ship.position.distanceTo(s.position);if(d<4500)S.sys[i]=1;if(d<340){dmg(80*dt);vel.addScaledVector(ship.position.clone().sub(s.position).normalize(),400*dt)}});
+const ad=ship.position.distanceTo(AFP);if(ad<750)S.ast+=dt;
+if(ad<900){for(let i=0;i<400;i++){const a=AST[i];if(!a.a)continue;const d=ship.position.distanceTo(a.p);if(d<a.s+6){tmp.copy(ship.position).sub(a.p).normalize();vel.addScaledVector(tmp,40);ship.position.copy(a.p).addScaledVector(tmp,a.s+7);dmg(Math.max(4,sp*.04))}}}
+tmp.copy(BHP).sub(ship.position);const bd=tmp.length();if(bd<2600&&!S.bh){S.bh=1;xp(200);toast('Black hole discovered (+200 XP)')}if(bd<1400){vel.addScaledVector(tmp.normalize(),Math.min(900,3e5/(bd*bd)*60)*dt);if(bd<130){dmg(70);ship.position.copy(BHP).add(new V(900,0,0));vel.set(0,0,0);toast('Tidal forces: ejected from the black hole')}}
+if(!S.sig&&ship.position.distanceTo(SGP)<150){S.sig=1;xp(150);toast('Signal source reached: an ancient beacon (+150 XP)')}
+if(ship.position.distanceTo(STP)<400&&S.mods.length){S.hull=Math.min(SHs()[7],S.hull+10*dt);S.fuel=Math.min(mxF(),S.fuel+10*dt)}
+// camera
+const ck=cmode==0;ship.visible=!ck;$('ck').style.display=ck?'block':'none';
+if(ck){cam.position.copy(ship.position).add(tmp.set(0,1.1,-1.2).applyQuaternion(ship.quaternion));cam.quaternion.copy(ship.quaternion)}else{const dsr=tmp.set(0,4,14*sh[3]+2).applyQuaternion(ship.quaternion).add(ship.position);cam.position.lerp(dsr,1-Math.exp(-7*dt));cam.quaternion.slerp(ship.quaternion,1-Math.exp(-9*dt))}
+cam.fov+=((65+Math.min(1,sp/ms)*14+(bo?10:0))-cam.fov)*.1;cam.updateProjectionMatrix();
+ship.userData.gl.forEach(g=>{g.scale.setScalar(.6+(th>0?.6:0)+(bo?1.4:0)+R()*.2)});
+const n=(th>0?2:0)+(bo?4:0);for(let j=0;j<n;j++){pi=(pi+1)%NP;pa[pi]=.8;tmp.set(R()-.5,R()-.5,3*sh[3]+1).applyQuaternion(ship.quaternion);pp.set([ship.position.x+tmp.x,ship.position.y+tmp.y,ship.position.z+tmp.z],pi*3);pvl.set([-fw.x*30+vel.x,-fw.y*30+vel.y,-fw.z*30+vel.z],pi*3)}
+spos.copy(ship.position);dustUpd();audUpd(Math.min(1,sp/ms),0);
+// prompts
+const[np,nd]=nearP();let pr='';if(np&&nd<np.r*1.6+300)pr='F: land on '+np.n;
+let ba=-1,bad=1e9;if(ad<1000)for(let i=0;i<400;i++){if(!AST[i].a)continue;const d=ship.position.distanceTo(AST[i].p)-AST[i].s;if(d<bad){bad=d;ba=i}}
+if(ba>=0&&bad<110)pr='E: mine asteroid';else if(ship.position.distanceTo(STP)<400)pr=S.mods.length?'Docked at station: hull and fuel restoring  (B: build)':'B: build your orbital station';
+$('pr').textContent=pr;$('pr').style.display=pr?'block':'none';ship.userData.ba=ba<0||bad>=110?-1:ba;ship.userData.np=pr.startsWith('F:')?np:null;
+$('co').innerHTML=Math.round(ship.position.x)+' '+Math.round(ship.position.y)+' '+Math.round(ship.position.z)+'<br>'+(np?np.n+' '+Math.round(nd)+' u':'')}
+function interactSpace(){const i=ship.userData.ba;if(i>=0){const a=AST[i],y=Math.ceil((4+a.s/4)*(1+.5*S.up[2])),r=[0,0,0,1,2,2][Math.floor(R()*6)];if(add(r,y)){a.a=0;dm.scale.setScalar(0);dm.position.copy(a.p);dm.updateMatrix();am.setMatrixAt(i,dm.matrix);am.instanceMatrix.needsUpdate=true;xp(3)}}else toast('Nothing to interact with')}
+function land(){const p=ship.userData.np;if(!p)return;mode='descend';dT=0;dstart.copy(ship.position);ship.userData.lp=p;ship.visible=true;$('ck').style.display='none';vel.set(0,0,0);toast('Entering atmosphere of '+p.n)}
+function descUpd(dt){dT+=dt;const p=ship.userData.lp,t=Math.min(1,dT/4),e=t*t*(3-2*t),dir=dstart.clone().sub(p.pos).normalize();ship.position.lerpVectors(dstart,p.pos.clone().addScaledVector(dir,p.r+25),e);ship.lookAt(p.pos);ship.rotateY(Math.PI);
+cam.position.copy(ship.position).add(new V(0,3,13).applyQuaternion(ship.quaternion)).add(new V((R()-.5)*e*1.2,(R()-.5)*e*1.2,0));cam.lookAt(ship.position);ship.userData.gl.forEach(g=>g.scale.setScalar(1.2+R()*.5));
+$('fade').style.background=p.sky;if(dT>3)setFade(Math.min(1,(dT-3)));if(dT>4.2){mode='load';enterSurface(p.i);fade(0)}audUpd(.8,0)}
+// HUD/radar
+const rc=$('rd').getContext('2d');
+function radar(){const c=rc,w=150,rg=5000*(1+.25*S.up[7]),iq=ship.quaternion.clone().invert();c.clearRect(0,0,w,w);c.strokeStyle='rgba(94,242,255,.35)';c.beginPath();c.arc(75,75,74,0,TAU);c.moveTo(75,0);c.lineTo(75,w);c.moveTo(0,75);c.lineTo(w,75);c.stroke();c.beginPath();c.arc(75,75,37,0,TAU);c.stroke();
+const sw=performance.now()/800%TAU;c.fillStyle='rgba(94,242,255,.15)';c.beginPath();c.moveTo(75,75);c.arc(75,75,74,sw-.4,sw);c.fill();
+const dot=(p,col,s)=>{const v=p.clone().sub(ship.position).applyQuaternion(iq),d=Math.hypot(v.x,v.z)||1,k=Math.min(1,d/rg)*72/d;c.fillStyle=col;c.fillRect(75+v.x*k-s/2,75+v.z*k-s/2,s,s)};
+PL.forEach(p=>dot(p.pos,S.pl[p.i]?'#5ef2ff':'#6a7a90',5));dot(AFP,'#c9b28a',6);dot(STP,'#7dff9a',5);dot(BHP,'#ff8a3a',5);if(!S.sig)dot(SGP,'#ff5d73',5);if(tgt)dot(tgt.p,'#ffb454',7);c.fillStyle='#fff';c.fillRect(73,73,4,4)}
+const K=(k,t)=>`<span class="key">${k}</span>${t}`;
+function hud(){const sh=SHs();
+if(mode==='space'&&(!tgt||ship.position.distanceTo(tgt.p)<500)){let b=null,bd=1e9;PL.forEach(p=>{const d=ship.position.distanceTo(p.pos);if(!S.pl[p.i]&&d<bd){bd=d;b=p}});tgt=b?{n:b.n,p:b.pos}:null}
+const fl=mode==='space'&&!pnl;$('ret').style.display=fl&&armed?'block':'none';$('cx').style.display=fl?'block':'none';document.body.style.cursor=fl?'none':'';
+if(hud.m!==mode){hud.m=mode;$('hint').innerHTML=mode==='space'?K('Mouse','steer')+K('W','thrust')+K('Space','boost')+K('Shift','brake')+K('F','land')+K('E','mine')+K('Tab','map')+K('C','camera'):K('WASD','move')+K('Shift','run')+K('Space','jump')+K('E','collect')+K('R','scan')+K('P','photo')+K('F','ship')}$('sp').textContent=Math.round(vel.length())+' u/s';$('bf').style.width=100*S.fuel/mxF()+'%';$('bh').style.width=100*S.hull/sh[7]+'%';$('bs').style.width=100*S.shield/mxS()+'%';$('lv').textContent='LV '+lvl()+'  XP '+S.xp+'  CR '+S.cr;
+const m=MS.findIndex((x,i)=>!S.done[i]);$('ms').innerHTML=m<0?'All missions complete':'<b>'+MS[m][0]+'</b><br><small>'+MS[m][1]+' ('+Math.min(MS[m][2](),MS[m][3])+'/'+MS[m][3]+')</small>';
+const t=$('tm');if(tgt&&mode==='space'){const v=tgt.p.clone().project(cam),beh=v.z>1;let x=v.x*(beh?-1:1),y=v.y*(beh?-1:1);const o=Math.max(Math.abs(x),Math.abs(y),.001);if(o>.92||beh){x*=.92/o;y*=.92/o}t.style.display='block';t.style.left=(x+1)/2*innerWidth+'px';t.style.top=(1-y)/2*innerHeight+'px';t.innerHTML='&#9670; '+tgt.n+'<br>'+Math.round(ship.position.distanceTo(tgt.p))+' u'}else t.style.display='none'}
+function missions(){MS.forEach((m,i)=>{if(!S.done[i]&&m[2]()>=m[3]){S.done[i]=1;xp(m[4]);S.cr+=m[5];toast('Mission complete: '+m[0]+'  +'+m[4]+' XP, +'+m[5]+' CR');beep(990,.4)}})}
+function events(dt){evT-=dt;if(evT>0)return;evT=70+R()*60;const e=Math.floor(R()*4);if(e==0){S.shield=0;toast('Solar flare: shields knocked offline')}else if(e==1){const c=50+Math.floor(R()*150);S.cr+=c;toast('Drifting supply crate recovered: +'+c+' CR')}else if(e==2){xp(40);toast('Cosmic anomaly logged (+40 XP)')}else{toast('Distress ping near the red beacon. Check your map (Tab)')}}
+// panels
+const bar=(a,b)=>`<div class="bar" style="width:90px;display:inline-block"><i style="width:${100*a/b}%"></i></div>`;
+const PNL={
+inv:()=>`<h2>Inventory</h2><small>Cargo ${tot()}/${cap()}  |  Credits ${S.cr}</small>`+RN.map((n,i)=>`<div class="row"><span><span style="color:${RC[i]}">&#9679;</span> ${n}: <b>${S.inv[i]}</b></span><span><button data-a="sell:${i}" ${S.inv[i]?'':'disabled'}>Sell +${PRC[i]}</button> <button data-a="buyr:${i}" ${S.cr>=PRC[i]*2?'':'disabled'}>Buy -${PRC[i]*2}</button></span></div>`).join('')+`<h2 style="margin-top:14px">Craft</h2>`+CR.map((c,i)=>`<div class="row"><span>${c[0]}<br><small>${c[1].map(x=>x[1]+' '+RN[x[0]]).join(', ')}</small></span><button data-a="craft:${i}" ${c[1].every(x=>S.inv[x[0]]>=x[1])?'':'disabled'}>Craft</button></div>`).join(''),
+msn:()=>`<h2>Missions</h2>`+MS.map((m,i)=>`<div class="row"><span>${S.done[i]?'<span class=ok>&#10003;</span> ':''}<b>${m[0]}</b><br><small>${m[1]}</small></span><span>${S.done[i]?'done':Math.min(m[2](),m[3])+'/'+m[3]}<br><small>${m[4]} XP, ${m[5]} CR</small></span></div>`).join(''),
+db:()=>{const sp=Object.values(S.sp);return`<h2>Galaxy database</h2><div class="g2"><span>Exploration level: ${lvl()}</span><span>XP: ${S.xp}</span><span>Planets: ${Object.keys(S.pl).length}/10</span><span>Species: ${sp.length}</span><span>Distance: ${Math.round(S.dist/10)} km</span><span>Resources: ${S.col.reduce((a,b)=>a+b,0)}</span><span>Missions: ${Object.keys(S.done).length}/9</span><span>Station modules: ${S.mods.length}</span><span>Photos: ${S.photos}</span></div><h2 style="margin-top:12px">Planets</h2>`+PL.map(p=>`<div class="row"><span>${S.pl[p.i]?p.n:'Unknown'}</span><small>${S.pl[p.i]?SN[p.s]:'-'}</small></div>`).join('')+`<h2 style="margin-top:12px">Alien encyclopedia</h2>`+(sp.length?sp.map(s=>`<div class="row"><span>${s}</span></div>`).join(''):'<small>Land on a planet and scan creatures, plants and ruins with R.</small>')},
+hangar:()=>`<h2>Ship hangar</h2><small>Credits ${S.cr}</small>`+SH.map((s,i)=>`<div class="row"><span><b style="color:${s[1]}">${s[0]}</b><br><small>spd ${s[4]} hnd ${s[5]} cargo ${s[6]} hull ${s[7]} shd ${s[8]} fuel ${s[9]}</small></span>${S.ship==i?'<span class=ok>Active</span>':S.own[i]?`<button data-a="sel:${i}">Select</button>`:`<button data-a="buy:${i}" ${S.cr>=s[10]?'':'disabled'}>Buy ${s[10]}</button>`}</div>`).join('')+`<h2 style="margin-top:12px">Upgrades</h2>`+UN.map((n,i)=>{const L=S.up[i],c=100*(L+1)*(L+1);return`<div class="row"><span>${n} ${bar(L,5)} ${L}/5</span>${L>=5?'max':`<button data-a="up:${i}" ${S.cr>=c?'':'disabled'}>${c} CR</button>`}</div>`}).join(''),
+build:()=>`<h2>Orbital station</h2><small>${S.mods.length} modules. Press Esc to close.</small><div class="g2" style="margin-top:8px">`+MOD.map((m,i)=>`<button data-a="mod:${i}" ${m[3].every(c=>S.inv[c[0]]>=c[1])?'':'disabled'}>${m[0]}<br><small>${m[3].map(c=>c[1]+' '+RN[c[0]]).join(', ')}</small></button>`).join('')+`</div><h2 style="margin-top:12px">Built</h2>`+(S.mods.length?S.mods.map((m,i)=>`<div class="row"><span>${MOD[m.t][0]} L${m.l}</span><span><button data-a="rot:${i}">Rotate</button> <button data-a="mup:${i}" ${S.inv[0]>=10*m.l&&S.inv[1]>=5*m.l?'':'disabled'}>Upgrade ${10*m.l} Iron, ${5*m.l} Ti</button></span></div>`).join(''):'<small>Nothing built yet.</small>'),
+set:()=>`<h2>Settings</h2>`+[['vm','Master volume'],['ve','Engine and effects'],['vu','Music']].map(a=>`<div class="row"><span>${a[1]}</span><input type="range" min="0" max="1" step=".05" value="${S.set[a[0]]}" data-s="${a[0]}"></div>`).join('')+`<div class="row"><span>Mute all</span><button data-a="mute">${S.set.mute?'Unmute':'Mute'}</button></div><div class="row"><span>Graphics</span><span>${['Low','Medium','High'].map((n,i)=>`<button data-a="q:${i}" ${S.set.q==i?'disabled':''}>${n}</button>`).join(' ')}</span></div><small>Space: mouse steers, W/S thrust, Space boost, Shift brake, A/D yaw, C camera, F land, E interact, Tab map, I inventory, M missions, B station, H hangar, J database. Surface: WASD, Shift run, Space jump, click to look, E collect, R scan, P photo.</small>`,
+help:()=>`<h2>Welcome, pilot</h2><p>Follow the amber marker to your first planet. Land with F, scan life with R, collect resources, then upgrade your ship and build a station.</p><div class="g2">`+[['Mouse','Steer (ring centre = straight)'],['W S','Thrust / reverse'],['Space','Boost'],['Shift','Brake'],['A D','Yaw'],['F','Land / take off'],['E','Mine / collect'],['R','Scan on foot'],['C','Camera'],['Tab','Galaxy map'],['I M B H J','Inventory, missions, station, hangar, database'],['Esc','Pause']].map(a=>`<div class="row"><span class="key">${a[0]}</span><small>${a[1]}</small></div>`).join('')+`</div><p><button data-a="close">Start flying</button></p>`,
+about:()=>`<h2>About</h2><p>Galaxy Explorer: fly between 3 star systems, land on 10 worlds, scan alien life, mine, craft, upgrade your ship and grow an orbital station. Progress saves automatically on this device.</p>`,
+pause:()=>`<h2>Paused</h2><div class="g2"><button data-a="close">Resume</button><button data-a="save">Save</button><button data-a="open:inv">Inventory</button><button data-a="open:msn">Missions</button><button data-a="open:hangar">Hangar</button><button data-a="open:build">Station</button><button data-a="open:db">Database</button><button data-a="open:map">Galaxy map</button><button data-a="open:help">Controls</button><button data-a="open:set">Settings</button><button data-a="quit">Quit to menu</button></div>`,
+map:()=>`<h2>Galaxy map</h2><small>Scroll to zoom, click a location to set your destination.</small><canvas id="mc" width="680" height="420"></canvas>`};
+const CR=[['Repair kit',[[0,5],[2,3]]],['Fuel cell',[[4,3],[3,1]]],['Shield cell',[[3,2],[1,2]]]];
+let mz=.03;
+function mapItems(){const a=[];PL.forEach(p=>a.push({n:S.pl[p.i]?p.n:'Unknown world',p:p.pos,c:S.pl[p.i]?'#5ef2ff':'#6a7a90',r:3}));STARS.forEach((s,i)=>a.push({n:SN[i]+(S.sys[i]?'':' (unexplored)'),p:s.position,c:'#ffe9a8',r:6}));a.push({n:'Your station',p:STP,c:'#7dff9a',r:4},{n:'Black hole',p:BHP,c:'#ff8a3a',r:5},{n:'Asteroid field',p:AFP,c:'#c9b28a',r:5});if(!S.sig)a.push({n:'Mysterious signal',p:SGP,c:'#ff5d73',r:4});return a}
+function drawMap(){const cv=$('mc'),c=cv.getContext('2d'),w=cv.width,h=cv.height,X=p=>w/2+(p.x-ship.position.x)*mz,Y=p=>h/2+(p.z-ship.position.z)*mz;c.clearRect(0,0,w,h);c.font='13px Rajdhani,sans-serif';
+mapItems().forEach(m=>{c.fillStyle=m.c;c.beginPath();c.arc(X(m.p),Y(m.p),m.r,0,TAU);c.fill();c.fillText(m.n,X(m.p)+8,Y(m.p)+4)});if(tgt){c.strokeStyle='#ffb454';c.beginPath();c.arc(X(tgt.p),Y(tgt.p),10,0,TAU);c.stroke()}c.fillStyle='#fff';c.fillRect(w/2-3,h/2-3,6,6);c.fillText('You',w/2+8,h/2-6)}
+function openP(n){if(n==='hangar'&&(mode==='surf'||mode==='descend'))return toast('Return to orbit to visit the hangar');if(n==='map'&&mode==='surf')ghArm=1;if(n==='hangar'){prev=mode==='hangar'?prev:mode;mode='hangar';setHV();$('pn').className='ov left'}else $('pn').className='ov';pnl=n;$('pn').style.display='flex';rp();if(document.pointerLockElement)document.exitPointerLock()}
+function rp(){$('pc').innerHTML=PNL[pnl]();if(pnl==='map')drawMap()}
+function closeP(){$('pn').style.display='none';if(ghArm){ghArm=0;if(mode==='surf'&&ghOK&&!gh&&ghT>12&&(!ghDone||R()<.4)){ghDone=1;spawnGhost('behind');ghCD=90+R()*50;beep(60,.6)}}if(mode==='hangar'){mode=prev;if(S.hull>0)refit()}pnl=null}
+const A={new(){aud();S=D();S.pos=null;begin();openP('help')},cont(){aud();begin()},close:closeP,save(){save();toast('Game saved')},quit(){save();closeP();mode='menu';showMenu()},
+open(n){openP(n)},sel(i){S.ship=+i;refit();setHV();rp()},buy(i){const c=SH[i][10];if(S.cr>=c){S.cr-=c;S.own[i]=1;S.ship=+i;refit();setHV();rp()}},
+up(i){const L=S.up[i],c=100*(L+1)*(L+1);if(S.cr>=c&&L<5){S.cr-=c;S.up[i]++;setHV();rp();beep(800)}},
+sell(i){if(S.inv[i]>0){S.inv[i]--;S.cr+=PRC[i];rp()}},buyr(i){if(S.cr>=PRC[i]*2&&tot()<cap()){S.cr-=PRC[i]*2;S.inv[i]++;rp()}},
+craft(i){const c=CR[i];if(!c[1].every(x=>S.inv[x[0]]>=x[1]))return;c[1].forEach(x=>S.inv[x[0]]-=x[1]);if(i==0)S.hull=SHs()[7];if(i==1)S.fuel=mxF();if(i==2)S.shield=mxS();toast(c[0]+' used');rp()},
+mod(i){const m=MOD[i];if(!m[3].every(c=>S.inv[c[0]]>=c[1]))return;m[3].forEach(c=>S.inv[c[0]]-=c[1]);S.mods.push({t:+i,l:1,r:0});rebuildStn();xp(30);beep(700);rp()},
+rot(i){S.mods[i].r=(S.mods[i].r+1)%4;rebuildStn();rp()},mup(i){const m=S.mods[i];if(S.inv[0]>=10*m.l&&S.inv[1]>=5*m.l){S.inv[0]-=10*m.l;S.inv[1]-=5*m.l;m.l++;rebuildStn();rp()}},
+mute(){S.set.mute=S.set.mute?0:1;rp()},q(i){S.set.q=+i;resize();rp()}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;aud();const[a,v]=b.dataset.a.split(':');A[a]&&A[a](v)});
+document.addEventListener('input',e=>{if(e.target.dataset.s)S.set[e.target.dataset.s]=+e.target.value});
+document.addEventListener('click',e=>{if(e.target.id==='mc'){const r=e.target.getBoundingClientRect(),x=(e.clientX-r.left)*680/r.width,y=(e.clientY-r.top)*420/r.height;let b=null,bd=18;mapItems().forEach(m=>{const d=Math.hypot(340+(m.p.x-ship.position.x)*mz-x,210+(m.p.z-ship.position.z)*mz-y);if(d<bd){bd=d;b=m}});if(b){tgt={n:b.n,p:b.p};drawMap();toast('Destination set: '+b.n)}}});
+document.addEventListener('wheel',e=>{if(pnl==='map'){mz=Math.max(.004,Math.min(.2,mz*(e.deltaY<0?1.2:.83)));drawMap()}});
+function showMenu(){$('menu').style.display='flex';$('hud').style.display='none';$('ck').style.display='none';scene.visible=true;$('bc').disabled=!localStorage.getItem('gx_save');setFade(0)}
+function begin(){$('menu').style.display='none';$('hud').style.display='block';scene.visible=true;mode='space';cmode=1;
+if(S.pos)ship.position.fromArray(S.pos);else{ship.position.copy(PL[0].pos).add(new V(0,60,PL[0].r*2.6));S.fuel=100;S.hull=100;S.shield=50}S.pos=null;refit();ship.lookAt(PL[0].pos);ship.rotateY(Math.PI);mx=0;my=0;armed=0;vel.set(0,0,0);spos.copy(ship.position);rebuildStn();toast(S.dist?'Welcome back, pilot':'Fly to the nearest planet. Mouse steers, W thrusts. Press Tab for the map.')}
+// input
+addEventListener('keydown',e=>{keys[e.code]=1;if(['Tab','Space'].includes(e.code))e.preventDefault();if(e.repeat)return;aud();
+if(e.code==='Escape'){if(pnl)closeP();else if(mode==='space'||mode==='surf'){openP('pause')}return}
+if(mode!=='space'&&mode!=='surf')return;const ps=(n)=>pnl===n?closeP():openP(n);
+if(e.code==='Tab')ps('map');if(e.code==='KeyI')ps('inv');if(e.code==='KeyM')ps('msn');if(e.code==='KeyH')ps('hangar');if(e.code==='KeyJ')ps('db');
+if(e.code==='KeyB'){if(mode==='space'&&ship.position.distanceTo(STP)<500)ps('build');else toast('Fly within 500 u of the orbital construction site near Earth-09')}
+if(pnl)return;
+if(e.code==='KeyC'){if(mode==='space')cmode^=1;else smode^=1}
+if(mode==='space'){if(e.code==='KeyF')land();if(e.code==='KeyE')interactSpace()}
+else{if(e.code==='KeyE')interactSurf();if(e.code==='KeyR')scan();if(e.code==='KeyP')snap=1;if(e.code==='KeyF'&&lship.position.distanceTo(pMesh.position)<14)leave()}});
+addEventListener('keyup',e=>keys[e.code]=0);
+addEventListener('pointermove',e=>{armed=1;$('ret').style.left=e.clientX+'px';$('ret').style.top=e.clientY+'px';mx=(e.clientX/innerWidth-.5)*2;my=(e.clientY/innerHeight-.5)*2;if(mode==='surf'&&document.pointerLockElement){yaw-=e.movementX*.0025;pitch=Math.max(-1.4,Math.min(1.4,pitch-e.movementY*.0025))}});
+$('g').addEventListener('click',()=>{aud();if(mode==='surf'&&!pnl)$('g').requestPointerLock()});
+document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&mode==='surf'&&!pnl)openP('pause')});
+function resize(){ren.setPixelRatio([.6,1,Math.min(devicePixelRatio,2)][S.set.q]);ren.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}addEventListener('resize',resize);resize();
+// loop
+let last=performance.now(),t0=0,as=0;
+function loop(t){requestAnimationFrame(loop);const dt=Math.min((t-last)/1000,.05);last=t;t0+=dt;
+PL.forEach(p=>{p.m.rotation.y+=dt*.02;if(p.cl)p.cl.rotation.y+=dt*.03});moons.forEach((m,i)=>{const a=t0*(.05+i*.03)+i*3,p=PL[9].pos;m.position.set(p.x+Math.cos(a)*(520+i*180),p.y+60*i,p.z+Math.sin(a)*(520+i*180))});dk.rotation.z+=dt*.6;sg.rotation.y+=dt;sg.visible=!S.sig;stn.rotation.y+=dt*.05;
+comets.forEach(c=>{const u=c.userData;u.t+=dt*60;const o=u.o;c.position.set(o.x+u.t*8%9000-1500,o.y,o.z+Math.sin(u.t*.01)*300);c.lookAt(c.position.clone().add(new V(1,0,0)))});
+sky.position.copy(cam.position);
+if(mode==='menu'||mode==='hangar'&&prev==='menu'&&false){}
+if(mode==='menu'){const p=PL[0],a=t0*.03;cam.position.set(p.pos.x+Math.cos(a)*p.r*2.4,p.pos.y+p.r*.5,p.pos.z+Math.sin(a)*p.r*2.4);cam.lookAt(p.pos);cam.fov=65;cam.updateProjectionMatrix();ship.visible=true;const r=new V(1,0,0).applyQuaternion(cam.quaternion),f=new V(0,0,-1).applyQuaternion(cam.quaternion);ship.position.copy(cam.position).addScaledVector(f,60).addScaledVector(r,((t0*9)%140)-70).add(new V(0,6,0));ship.quaternion.copy(cam.quaternion);ship.rotateY(-Math.PI/2);sun.position.copy(STARS[0].position)}
+else if(mode==='hangar'){hv.rotation.y+=dt*.5;cam.position.set(HP.x,HP.y+5,HP.z+20*SHs()[3]);cam.lookAt(HP);sun.position.copy(HP).add(new V(0,500,500))}
+else if(!pnl||pnl==='map'&&false){
+if(!paused){if(mode==='space'){spaceUpd(dt);events(dt);as+=dt;if(as>.4){as=0;missions()}if(R()<dt/10)save();let bs=0,bd=1e9;STARS.forEach(s=>{const d=ship.position.distanceTo(s.position);if(d<bd){bd=d;bs=s}});sun.position.copy(bs.position)}else if(mode==='descend'){descUpd(dt)}else if(mode==='surf'){surfUpd(dt);if((as+=dt)>.4){as=0;missions()}}}
+if(mode!=='menu'){radar();hud()}}
+else if(pnl&&mode==='space'){fw.set(0,0,0)}
+for(let i=0;i<NP;i++){if(pa[i]>0){pa[i]-=dt;pp[i*3]+=pvl[i*3]*dt;pp[i*3+1]+=pvl[i*3+1]*dt;pp[i*3+2]+=pvl[i*3+2]*dt;if(pa[i]<=0)pp[i*3]=1e7}}pg.attributes.position.needsUpdate=true;
+ren.render(mode==='surf'&&ss?ss:scene,cam);if(snap){snap=0;const a=document.createElement('a');a.href=ren.domElement.toDataURL('image/png');a.download='galaxy-photo.png';a.click();S.photos++;toast('Photo saved')}}
+showMenu();requestAnimationFrame(loop);
+</script></body></html>
